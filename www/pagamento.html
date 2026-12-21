@@ -44,8 +44,14 @@
   <div id="navHolder"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/app.js"></script>
+<script src="js/supabase-config.js"></script>
 <script>
+(async () => {
+  const session = await requireAuth();
+  if (!session) return;
+
   document.getElementById('navHolder').innerHTML = navHtml('');
 
   const piano = JSON.parse(sessionStorage.getItem('tabguard_piano_scelto') || '{"nome":"Pro","prezzo":39}');
@@ -53,12 +59,12 @@
     '<div class="card-top"><span class="name">Piano ' + piano.nome + '</span><span class="meta">' + euro(piano.prezzo) + '/mese</span></div>' +
     '<div class="meta">30 giorni gratis, poi ' + euro(piano.prezzo) + '/mese</div>';
 
-  document.getElementById('confirmBtn').addEventListener('click', () => {
-    const r = getRestaurant();
-    r.piano = piano.nome;
-    setRestaurant(r);
+  document.getElementById('confirmBtn').addEventListener('click', async () => {
+    await sb.from('restaurants').update({ piano: piano.nome }).eq('id', session.user.id);
+    setRestaurant({ nome: getRestaurant().nome, piano: piano.nome });
     window.location.href = 'index.html';
   });
+})();
 </script>
 </body>
 </html>

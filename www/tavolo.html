@@ -55,8 +55,14 @@
   <div id="navHolder"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/app.js"></script>
+<script src="js/supabase-config.js"></script>
 <script>
+(async () => {
+  const session = await requireAuth();
+  if (!session) return;
+
   document.getElementById('navHolder').innerHTML = navHtml('dashboard');
 
   function wireToggle(id) {
@@ -81,6 +87,7 @@
     addTable({ tavolo, persone, importo, note, prenotato: getPrenotato(), cartaPreautorizzata: getCarta() });
     window.location.href = 'index.html';
   });
+})();
 </script>
 </body>
 </html>

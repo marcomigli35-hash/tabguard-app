@@ -12,11 +12,21 @@ scappano senza pagare (dine and dash).
   senza prenotazione = da verificare). "Chiudi conto" rimuove il
   tavolo. Dati salvati sul telefono (locale, nessun server).
 - **Nuovo incidente** — salva davvero la segnalazione sul telefono.
-- **Abbonamento / Iscrizione / Pagamento** — flusso completo di
-  esempio, ma **nessun pagamento reale**: non c'è ancora Stripe
-  collegato, come deciso insieme.
+- **Account per locale** — account vero (email + password) su un
+  progetto Supabase dedicato ("tabguard"), separato da quello
+  dell'app TBM. L'iscrizione crea l'account e il profilo del
+  locale nel database; senza account non si entra nella Dashboard
+  (schermata **Accedi** all'avvio, con **Esci** nell'intestazione).
+  ⚠️ Prima di far provare l'iscrizione a qualcuno: nel pannello
+  Supabase del progetto "tabguard" → **Authentication → Providers →
+  Email**, disattiva **"Confirm email"** (altrimenti bisogna
+  cliccare un link di conferma via mail prima di poter accedere).
+- **Abbonamento / Iscrizione / Pagamento** — flusso completo, ma
+  **nessun pagamento reale**: non c'è ancora Stripe collegato, come
+  deciso insieme (prossimo passo).
 - **Rete** — mostra solo un esempio di come apparirà: la vera rete tra
-  locali richiede un server condiviso (prossimo passo).
+  locali richiede ancora la tabella condivisa sul database (prossimo
+  passo, ora che l'account per locale è pronto).
 
 ## Come ottenere l'APK da installare sul telefono
 
@@ -32,8 +42,10 @@ scappano senza pagare (dine and dash).
 
 ## Prossimi passi tecnici (quando vorrai)
 
-- Collegare un server condiviso (es. Supabase, come per l'app TBM) per
-  far funzionare davvero la Rete tra locali.
+- Collegare la Rete vera tra locali: una tabella condivisa su
+  Supabase (stesso progetto "tabguard") con gli incidenti
+  anonimizzati, visibile a tutti i locali iscritti.
 - Collegare Stripe per i pagamenti reali.
-- Account/login per ogni locale, invece dei dati salvati solo sul
-  singolo telefono.
+- (Eventuale, più avanti) sincronizzare tavoli/incidenti tra più
+  dispositivi dello stesso locale — oggi restano salvati solo sul
+  telefono che li ha creati.

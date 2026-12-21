@@ -37,10 +37,23 @@
       <input id="indirizzo" type="text" placeholder="Via, citt&agrave;">
     </div>
 
+    <div class="row2">
+      <div>
+        <label for="email">Email (per accedere)</label>
+        <input id="email" type="email" placeholder="nome@locale.it" required>
+      </div>
+      <div>
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Almeno 6 caratteri" minlength="6" required>
+      </div>
+    </div>
+
     <div class="note" style="display:flex;gap:12px;align-items:flex-start">
       <div class="toggle" id="termsToggle" role="checkbox" aria-checked="false" tabindex="0" style="border-radius:6px;width:20px;height:20px;padding:0;flex-shrink:0;margin-top:1px"></div>
       <span>Accetto che il mio locale condivida con la Rete TabGuard solo dati anonimi e aggregati (mai foto o nomi di persone)</span>
     </div>
+
+    <div id="signupError" class="note" style="display:none;border-color:var(--bad);color:var(--bad)"></div>
 
     <button type="submit" class="btn btn-secondary" id="submitBtn" disabled>Completa iscrizione</button>
   </form>
@@ -48,7 +61,9 @@
   <div id="navHolder"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/app.js"></script>
+<script src="js/supabase-config.js"></script>
 <script>
   document.getElementById('navHolder').innerHTML = navHtml('');
 
@@ -63,10 +78,53 @@
     submitBtn.className = 'btn ' + (accepted ? 'btn-primary' : 'btn-secondary');
   });
 
-  document.getElementById('signupForm').addEventListener('submit', (e) => {
+  const errEl = document.getElementById('signupError');
+
+  document.getElementById('signupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    errEl.style.display = 'none';
+    submitBtn.textContent = 'Creazione account...';
+    submitBtn.disabled = true;
+
     const nome = document.getElementById('nome').value.trim() || 'Il tuo locale';
+    const piva = document.getElementById('piva').value.trim();
+    const indirizzo = document.getElementById('indirizzo').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    const { data: signUpData, error: signUpError } = await sb.auth.signUp({ email, password });
+
+    if (signUpError) {
+      errEl.textContent = signUpError.message.includes('already registered')
+        ? 'Esiste già un account con questa email. Vai su Accedi.'
+        : 'Non è stato possibile creare l\'account: ' + signUpError.message;
+      errEl.style.display = 'block';
+      submitBtn.textContent = 'Completa iscrizione';
+      submitBtn.disabled = false;
+      return;
+    }
+
+    if (!signUpData.session) {
+      // L'email di conferma è ancora attiva su Supabase: senza sessione non possiamo
+      // salvare il profilo del locale né procedere (le regole del database lo impediscono).
+      errEl.textContent = 'Controlla la tua email e conferma l\'account prima di continuare, poi torna su Accedi.';
+      errEl.style.display = 'block';
+      submitBtn.textContent = 'Completa iscrizione';
+      submitBtn.disabled = false;
+      return;
+    }
+
+    const userId = signUpData.user.id;
+    const { error: insertError } = await sb.from('restaurants').insert({ id: userId, nome, piva, indirizzo, piano: 'In attivazione' });
+    if (insertError) {
+      errEl.textContent = 'Account creato ma non è stato possibile salvare il profilo del locale: ' + insertError.message;
+      errEl.style.display = 'block';
+      submitBtn.textContent = 'Completa iscrizione';
+      submitBtn.disabled = false;
+      return;
+    }
     setRestaurant({ nome, piano: 'In attivazione' });
+
     window.location.href = 'pagamento.html';
   });
 </script>

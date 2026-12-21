@@ -17,7 +17,10 @@
       </div>
       TabGuard
     </div>
-    <div class="chip" id="restaurantChip">Il tuo locale</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="chip" id="restaurantChip">Il tuo locale</div>
+      <a href="#" id="logoutLink" style="font-size:11px;color:var(--dim)">Esci</a>
+    </div>
   </div>
 
   <div class="stats">
@@ -40,12 +43,25 @@
   <div id="navHolder"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/app.js"></script>
+<script src="js/supabase-config.js"></script>
 <script>
+(async () => {
+  const session = await requireAuth();
+  if (!session) return;
+
   document.getElementById('navHolder').innerHTML = navHtml('dashboard');
 
-  const r = getRestaurant();
-  document.getElementById('restaurantChip').textContent = r.nome;
+  const cached = getRestaurant();
+  document.getElementById('restaurantChip').textContent = cached.nome;
+  fetchRestaurantProfile(session.user.id).then(data => {
+    if (data) document.getElementById('restaurantChip').textContent = data.nome;
+  });
+  document.getElementById('logoutLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    signOutAndRedirect();
+  });
 
   const tables = loadTables();
   const listEl = document.getElementById('tableList');
@@ -83,10 +99,11 @@
   document.getElementById('statAlerts').textContent = alerts;
   document.getElementById('statTotal').textContent = euro(totalOpen);
 
-  function chiudiTavolo(id) {
+  window.chiudiTavolo = function(id) {
     removeTable(id);
     window.location.reload();
-  }
+  };
+})();
 </script>
 </body>
 </html>
