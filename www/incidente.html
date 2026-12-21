@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TabGuard - Nuovo incidente</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="backrow">
+    <a class="backbtn" href="index.html" aria-label="Indietro">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="#F4F6FB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <span class="pagetitle">Nuovo incidente</span>
+  </div>
+
+  <form class="form" id="incidentForm">
+    <div class="row2">
+      <div>
+        <label for="tavolo">Tavolo</label>
+        <input id="tavolo" type="text" placeholder="es. Tavolo 4" required>
+      </div>
+      <div>
+        <label for="importo">Importo non pagato (&euro;)</label>
+        <input id="importo" type="number" min="0" step="0.01" placeholder="0,00" required>
+      </div>
+    </div>
+
+    <div>
+      <label for="desc">Cosa &egrave; successo</label>
+      <textarea id="desc" rows="3" placeholder="Es. gruppo di 6 persone, usciti durante il cambio turno senza pagare"></textarea>
+    </div>
+
+    <div class="note" style="display:flex;align-items:center;gap:12px">
+      <span style="flex:1">
+        <b>Condividi segnalazione anonima</b><br>
+        Verr&agrave; condiviso solo uno schema anonimo (orario, persone, importo) con la Rete TabGuard, quando sar&agrave; attiva. Nessuna foto e nessun dato che identifichi le persone lascia mai il tuo locale.
+      </span>
+      <div class="toggle on" id="shareToggle" role="switch" aria-checked="true" tabindex="0"><div class="knob"></div></div>
+    </div>
+
+    <button type="button" class="btn btn-secondary" id="pdfBtn">&#128196; Genera verbale per la polizia (PDF)</button>
+    <button type="submit" class="btn btn-primary">Salva segnalazione</button>
+  </form>
+
+  <div id="navHolder"></div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navHolder').innerHTML = navHtml('');
+
+  const toggle = document.getElementById('shareToggle');
+  let share = true;
+  toggle.addEventListener('click', () => {
+    share = !share;
+    toggle.classList.toggle('on', share);
+    toggle.setAttribute('aria-checked', String(share));
+  });
+
+  document.getElementById('pdfBtn').addEventListener('click', () => {
+    alert('In questa versione dimostrativa il PDF non viene ancora generato: sar\u00e0 una delle prossime funzioni.');
+  });
+
+  document.getElementById('incidentForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const tavolo = document.getElementById('tavolo').value.trim();
+    const importo = parseFloat(document.getElementById('importo').value) || 0;
+    const desc = document.getElementById('desc').value.trim();
+    addIncident({ tavolo, importo, desc, condiviso: share });
+    alert('Segnalazione salvata.');
+    window.location.href = 'index.html';
+  });
+</script>
+</body>
+</html>

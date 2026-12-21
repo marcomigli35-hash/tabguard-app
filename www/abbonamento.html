@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TabGuard - Abbonamento</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="header" style="flex-direction:column;align-items:flex-start;gap:4px">
+    <span class="pagetitle">Scegli il piano</span>
+    <span style="font-size:12px;color:var(--dim)">Prezzi indicativi, da validare &mdash; nessun pagamento reale in questa versione</span>
+  </div>
+
+  <div class="list">
+
+    <div class="card">
+      <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:15px">Base</div>
+      <div><b style="font-family:'Sora',sans-serif;font-weight:800;font-size:22px">&euro;19</b><span style="font-size:12px;color:var(--dim)">/mese per locale</span></div>
+      <div style="height:1px;background:var(--border);margin:4px 0"></div>
+      <div style="font-size:12.5px;color:#D7DEEF;display:flex;flex-direction:column;gap:6px">
+        <div>&#10003; Sala in diretta con alert di rischio</div>
+        <div>&#10003; Registro incidenti</div>
+        <div>&#10003; 1 locale, utenti illimitati</div>
+      </div>
+      <button class="btn btn-secondary" style="margin-top:8px" onclick="choosePlan('Base', 19)">Scegli Base</button>
+    </div>
+
+    <div class="card" style="border:2px solid var(--accent)">
+      <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:15px">Pro</div>
+      <div><b style="font-family:'Sora',sans-serif;font-weight:800;font-size:22px">&euro;39</b><span style="font-size:12px;color:var(--dim)">/mese per locale</span></div>
+      <div style="height:1px;background:var(--border);margin:4px 0"></div>
+      <div style="font-size:12.5px;color:#D7DEEF;display:flex;flex-direction:column;gap:6px">
+        <div>&#10003; Tutto il piano Base</div>
+        <div>&#10003; Pre-autorizzazione carta su tavoli a rischio</div>
+        <div>&#10003; Fino a 5 locali</div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="choosePlan('Pro', 39)">Scegli Pro</button>
+    </div>
+
+    <div class="card">
+      <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:15px">Rete</div>
+      <div><b style="font-family:'Sora',sans-serif;font-weight:800;font-size:22px">&euro;59</b><span style="font-size:12px;color:var(--dim)">/mese per locale</span></div>
+      <div style="height:1px;background:var(--border);margin:4px 0"></div>
+      <div style="font-size:12.5px;color:#D7DEEF;display:flex;flex-direction:column;gap:6px">
+        <div>&#10003; Tutto il piano Pro</div>
+        <div>&#10003; Accesso alla Rete TabGuard di zona (quando attiva)</div>
+        <div>&#10003; Locali multipli, catene</div>
+      </div>
+      <button class="btn btn-secondary" style="margin-top:8px" onclick="choosePlan('Rete', 59)">Scegli Rete</button>
+    </div>
+
+  </div>
+
+  <div id="navHolder"></div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navHolder').innerHTML = navHtml('abbonamento');
+  function choosePlan(nome, prezzo) {
+    sessionStorage.setItem('tabguard_piano_scelto', JSON.stringify({ nome, prezzo }));
+    window.location.href = 'iscrizione.html';
+  }
+</script>
+</body>
+</html>

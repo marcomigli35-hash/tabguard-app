@@ -1,0 +1,99 @@
+/* TabGuard - logica dati condivisa (demo locale, nessun server per ora) */
+
+const DB_KEY = 'tabguard_tables_v1';
+const INC_KEY = 'tabguard_incidents_v1';
+const RESTAURANT_KEY = 'tabguard_restaurant_v1';
+
+function uid() {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+function seedTables() {
+  return [
+    { id: uid(), tavolo: 'Tavolo 4', persone: 6, importo: 186, minutiAperto: 102, cartaPreautorizzata: false, prenotato: true, note: '' },
+    { id: uid(), tavolo: 'Tavolo 11', persone: 8, importo: 94, minutiAperto: 22, cartaPreautorizzata: false, prenotato: false, note: '' },
+    { id: uid(), tavolo: 'Tavolo 2', persone: 2, importo: 0, minutiAperto: 0, cartaPreautorizzata: false, prenotato: false, note: 'Cliente abituale, conto saldato' },
+    { id: uid(), tavolo: 'Tavolo 7', persone: 4, importo: 62, minutiAperto: 35, cartaPreautorizzata: true, prenotato: true, note: '' }
+  ];
+}
+
+function loadTables() {
+  const raw = localStorage.getItem(DB_KEY);
+  if (!raw) {
+    const seed = seedTables();
+    localStorage.setItem(DB_KEY, JSON.stringify(seed));
+    return seed;
+  }
+  try { return JSON.parse(raw); } catch (e) { return seedTables(); }
+}
+
+function saveTables(tables) {
+  localStorage.setItem(DB_KEY, JSON.stringify(tables));
+}
+
+function loadIncidents() {
+  const raw = localStorage.getItem(INC_KEY);
+  if (!raw) return [];
+  try { return JSON.parse(raw); } catch (e) { return []; }
+}
+
+function saveIncidents(list) {
+  localStorage.setItem(INC_KEY, JSON.stringify(list));
+}
+
+function addIncident(incident) {
+  const list = loadIncidents();
+  incident.id = uid();
+  incident.data = new Date().toISOString();
+  list.unshift(incident);
+  saveIncidents(list);
+  return incident;
+}
+
+function getRestaurant() {
+  const raw = localStorage.getItem(RESTAURANT_KEY);
+  if (raw) { try { return JSON.parse(raw); } catch (e) {} }
+  return { nome: 'Il tuo locale', piano: 'Nessun piano attivo' };
+}
+
+function setRestaurant(data) {
+  localStorage.setItem(RESTAURANT_KEY, JSON.stringify(data));
+}
+
+/* Calcolo del rischio: regole semplici, modificabili in seguito.
+   - alto: conto aperto da molto, importo alto, nessuna carta pre-autorizzata, gruppo numeroso
+   - da verificare: gruppo numeroso senza prenotazione, oppure conto aperto a lungo senza carta
+   - ok: tutto il resto */
+function riskLevel(t) {
+  if (!t.cartaPreautorizzata && t.minutiAperto >= 90 && t.importo >= 100) return 'bad';
+  if (!t.prenotato && t.persone >= 6) return 'warn';
+  if (!t.cartaPreautorizzata && t.minutiAperto >= 60 && t.importo >= 60) return 'warn';
+  return 'ok';
+}
+
+function riskLabel(level) {
+  return level === 'bad' ? 'RISCHIO ALTO' : level === 'warn' ? 'DA VERIFICARE' : 'OK';
+}
+
+function euro(n) {
+  return '\u20ac' + Number(n).toFixed(2).replace('.00', '').replace('.', ',');
+}
+
+function navHtml(active) {
+  function cls(name) { return name === active ? 'active' : ''; }
+  return `
+  <div class="nav">
+    <a class="${cls('dashboard')}" href="index.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12l8-8 8 8M6 10v10h12V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Dashboard
+    </a>
+    <a class="${cls('rete')}" href="rete.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="2.4" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.4" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="2.4" stroke="currentColor" stroke-width="2"/><path d="M8 7.5L11 16M16 7.5L13 16" stroke="currentColor" stroke-width="2"/></svg>
+      Rete
+    </a>
+    <a class="${cls('abbonamento')}" href="abbonamento.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="M4 9h16" stroke="currentColor" stroke-width="2"/></svg>
+      Abbonamento
+    </a>
+  </div>`;
+}

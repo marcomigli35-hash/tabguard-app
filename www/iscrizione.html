@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TabGuard - Iscrivi il tuo locale</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="backrow">
+    <a class="backbtn" href="abbonamento.html" aria-label="Indietro">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="#F4F6FB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <span class="pagetitle">Iscrivi il tuo locale</span>
+  </div>
+
+  <form class="form" id="signupForm">
+    <div>
+      <label for="nome">Nome del locale</label>
+      <input id="nome" type="text" placeholder="es. Trattoria da Marco" required>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="piva">P.IVA / CUI</label>
+        <input id="piva" type="text" placeholder="RO12345678">
+      </div>
+      <div>
+        <label for="invito">Codice invito</label>
+        <input id="invito" type="text" placeholder="Facoltativo">
+      </div>
+    </div>
+    <div>
+      <label for="indirizzo">Indirizzo del locale</label>
+      <input id="indirizzo" type="text" placeholder="Via, citt\u00e0">
+    </div>
+
+    <div class="note" style="display:flex;gap:12px;align-items:flex-start">
+      <div class="toggle" id="termsToggle" role="checkbox" aria-checked="false" tabindex="0" style="border-radius:6px;width:20px;height:20px;padding:0;flex-shrink:0;margin-top:1px"></div>
+      <span>Accetto che il mio locale condivida con la Rete TabGuard solo dati anonimi e aggregati (mai foto o nomi di persone)</span>
+    </div>
+
+    <button type="submit" class="btn btn-secondary" id="submitBtn" disabled>Completa iscrizione</button>
+  </form>
+
+  <div id="navHolder"></div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navHolder').innerHTML = navHtml('');
+
+  const toggle = document.getElementById('termsToggle');
+  const submitBtn = document.getElementById('submitBtn');
+  let accepted = false;
+  toggle.addEventListener('click', () => {
+    accepted = !accepted;
+    toggle.classList.toggle('on', accepted);
+    toggle.setAttribute('aria-checked', String(accepted));
+    submitBtn.disabled = !accepted;
+    submitBtn.className = 'btn ' + (accepted ? 'btn-primary' : 'btn-secondary');
+  });
+
+  document.getElementById('signupForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nome = document.getElementById('nome').value.trim() || 'Il tuo locale';
+    setRestaurant({ nome, piano: 'In attivazione' });
+    window.location.href = 'pagamento.html';
+  });
+</script>
+</body>
+</html>

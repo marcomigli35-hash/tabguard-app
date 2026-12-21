@@ -1,0 +1,16 @@
+{
+  "name": "tabguard-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TabGuard - app per ristoratori contro i clienti che scappano senza pagare",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

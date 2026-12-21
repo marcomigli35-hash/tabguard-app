@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TabGuard - Rete</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <span class="pagetitle">Rete TabGuard</span>
+    <div class="chip">Zona: da impostare</div>
+  </div>
+
+  <div style="margin:0 20px 14px" class="note">
+    Vedi solo <b>schemi anonimi aggregati</b>: nessuna foto, nessun nome. Conforme al GDPR.<br><br>
+    <b>Funzione non ancora attiva in questa versione.</b> Serve un server condiviso tra i locali della rete (lo colleghiamo in una fase successiva): per ora vedi qui sotto un esempio di come apparir&agrave; quando sar&agrave; attiva.
+  </div>
+
+  <div class="section-title">Esempio di schema rilevato</div>
+
+  <div class="list">
+    <div class="card" style="border-color:var(--warn)">
+      <div class="card-top">
+        <span class="name">Gruppo di 5-6 persone &middot; cena</span>
+        <span class="badge warn">2 LOCALI</span>
+      </div>
+      <div class="meta">Stesso orario di uscita e stessa scusa segnalati da 2 ristoranti entro 3 km, negli ultimi 9 giorni. (dato di esempio)</div>
+    </div>
+    <div class="empty" id="localIncidents"></div>
+  </div>
+
+  <div id="navHolder"></div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navHolder').innerHTML = navHtml('rete');
+
+  const shared = loadIncidents().filter(i => i.condiviso);
+  const el = document.getElementById('localIncidents');
+  if (shared.length === 0) {
+    el.textContent = 'Le tue segnalazioni condivise (quando la rete sar\u00e0 attiva) compariranno qui.';
+  } else {
+    el.outerHTML = '<div class="meta" style="padding:8px 4px">Hai ' + shared.length + ' segnalazion' + (shared.length === 1 ? 'e' : 'i') + ' pront' + (shared.length === 1 ? 'a' : 'e') + ' per la rete, in attesa che il server condiviso sia collegato.</div>';
+  }
+</script>
+</body>
+</html>
