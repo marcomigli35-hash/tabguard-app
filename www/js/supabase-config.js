@@ -13,6 +13,7 @@ async function requireAuth() {
     window.location.href = 'login.html';
     return null;
   }
+  window.currentUserId = session.user.id;
   return session;
 }
 

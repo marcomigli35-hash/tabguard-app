@@ -10,8 +10,13 @@ scappano senza pagare (dine and dash).
   reale e il rischio si calcola automaticamente da lì (conto aperto da
   tempo + importo alto + nessuna carta = rischio alto; gruppo numeroso
   senza prenotazione = da verificare). "Chiudi conto" rimuove il
-  tavolo. Dati salvati sul telefono (locale, nessun server).
-- **Nuovo incidente** — salva davvero la segnalazione sul telefono.
+  tavolo.
+- **Multi-dispositivo (sincronizzazione in tempo reale)** — tavoli e
+  incidenti vivono sul database (Supabase), non più sul singolo
+  telefono: se due camerieri dello stesso locale sono loggati con lo
+  stesso account su due telefoni diversi, vedono la stessa sala e si
+  aggiornano a vicenda in tempo reale, senza bisogno di ricaricare.
+- **Nuovo incidente** — salva davvero la segnalazione nel database.
 - **Account per locale** — account vero (email + password) su un
   progetto Supabase dedicato ("tabguard"), separato da quello
   dell'app TBM. L'iscrizione crea l'account e il profilo del
@@ -46,6 +51,8 @@ scappano senza pagare (dine and dash).
   Supabase (stesso progetto "tabguard") con gli incidenti
   anonimizzati, visibile a tutti i locali iscritti.
 - Collegare Stripe per i pagamenti reali.
-- (Eventuale, più avanti) sincronizzare tavoli/incidenti tra più
-  dispositivi dello stesso locale — oggi restano salvati solo sul
-  telefono che li ha creati.
+- Notifiche push quando un tavolo diventa a rischio (serve Firebase
+  Cloud Messaging, da impostare quando si arriva a questo punto).
+- Permessi diversi tra titolare e cameriere, resilienza offline,
+  termini di servizio/privacy policy — da affrontare prima di far
+  pagare davvero i primi locali.

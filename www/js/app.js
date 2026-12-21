@@ -1,42 +1,47 @@
-/* TabGuard - logica dati condivisa (demo locale, nessun server per ora) */
+/* TabGuard - logica dati condivisa.
+   Tavoli e incidenti vivono su Supabase (tabelle "tables"/"incidents",
+   una riga per locale grazie a restaurant_id = auth.uid()): così più
+   telefoni dello stesso locale vedono la stessa sala in tempo reale. */
 
-const DB_KEY = 'tabguard_tables_v1';
-const INC_KEY = 'tabguard_incidents_v1';
 const RESTAURANT_KEY = 'tabguard_restaurant_v1';
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
 }
 
-function loadTables() {
-  const raw = localStorage.getItem(DB_KEY);
-  if (!raw) return [];
-  try { return JSON.parse(raw); } catch (e) { return []; }
-}
-
-function saveTables(tables) {
-  localStorage.setItem(DB_KEY, JSON.stringify(tables));
+async function loadTables() {
+  const { data, error } = await sb.from('tables').select('*').order('created_at', { ascending: true });
+  if (error) { console.error(error); return []; }
+  return data.map(t => ({
+    id: t.id,
+    tavolo: t.tavolo,
+    persone: t.persone,
+    importo: Number(t.importo),
+    apertura: t.apertura,
+    cartaPreautorizzata: t.carta_preautorizzata,
+    prenotato: t.prenotato,
+    note: t.note || ''
+  }));
 }
 
 /* Un tavolo reale: apertura è l'orario in cui è stato aperto il conto.
    I minuti aperti si calcolano da qui, non si inseriscono a mano. */
-function addTable(data) {
-  const tables = loadTables();
-  tables.push({
-    id: uid(),
+async function addTable(data) {
+  const { error } = await sb.from('tables').insert({
+    restaurant_id: window.currentUserId,
     tavolo: data.tavolo,
     persone: Number(data.persone) || 1,
     importo: Number(data.importo) || 0,
-    apertura: new Date().toISOString(),
-    cartaPreautorizzata: !!data.cartaPreautorizzata,
+    carta_preautorizzata: !!data.cartaPreautorizzata,
     prenotato: !!data.prenotato,
     note: data.note || ''
   });
-  saveTables(tables);
+  if (error) alert('Non è stato possibile salvare il tavolo: ' + error.message);
 }
 
-function removeTable(id) {
-  saveTables(loadTables().filter(t => t.id !== id));
+async function removeTable(id) {
+  const { error } = await sb.from('tables').delete().eq('id', id);
+  if (error) alert('Non è stato possibile chiudere il tavolo: ' + error.message);
 }
 
 function minutesSince(iso) {
@@ -44,23 +49,28 @@ function minutesSince(iso) {
   return Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
 }
 
-function loadIncidents() {
-  const raw = localStorage.getItem(INC_KEY);
-  if (!raw) return [];
-  try { return JSON.parse(raw); } catch (e) { return []; }
+async function loadIncidents() {
+  const { data, error } = await sb.from('incidents').select('*').order('data', { ascending: false });
+  if (error) { console.error(error); return []; }
+  return data.map(i => ({
+    id: i.id,
+    tavolo: i.tavolo,
+    importo: Number(i.importo),
+    desc: i.descrizione,
+    condiviso: i.condiviso,
+    data: i.data
+  }));
 }
 
-function saveIncidents(list) {
-  localStorage.setItem(INC_KEY, JSON.stringify(list));
-}
-
-function addIncident(incident) {
-  const list = loadIncidents();
-  incident.id = uid();
-  incident.data = new Date().toISOString();
-  list.unshift(incident);
-  saveIncidents(list);
-  return incident;
+async function addIncident(incident) {
+  const { error } = await sb.from('incidents').insert({
+    restaurant_id: window.currentUserId,
+    tavolo: incident.tavolo,
+    importo: incident.importo,
+    descrizione: incident.desc,
+    condiviso: incident.condiviso
+  });
+  return { error };
 }
 
 function getRestaurant() {

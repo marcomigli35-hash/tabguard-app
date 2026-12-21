@@ -46,7 +46,7 @@
 
   document.getElementById('navHolder').innerHTML = navHtml('rete');
 
-  const shared = loadIncidents().filter(i => i.condiviso);
+  const shared = (await loadIncidents()).filter(i => i.condiviso);
   const el = document.getElementById('localIncidents');
   if (shared.length === 0) {
     el.textContent = 'Le tue segnalazioni condivise (quando la rete sar\u00e0 attiva) compariranno qui.';

@@ -71,12 +71,13 @@
     alert('In questa versione dimostrativa il PDF non viene ancora generato: sar\u00e0 una delle prossime funzioni.');
   });
 
-  document.getElementById('incidentForm').addEventListener('submit', (e) => {
+  document.getElementById('incidentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const tavolo = document.getElementById('tavolo').value.trim();
     const importo = parseFloat(document.getElementById('importo').value) || 0;
     const desc = document.getElementById('desc').value.trim();
-    addIncident({ tavolo, importo, desc, condiviso: share });
+    const { error } = await addIncident({ tavolo, importo, desc, condiviso: share });
+    if (error) { alert('Non è stato possibile salvare la segnalazione: ' + error.message); return; }
     alert('Segnalazione salvata.');
     window.location.href = 'index.html';
   });

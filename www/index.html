@@ -63,46 +63,60 @@
     signOutAndRedirect();
   });
 
-  const tables = loadTables();
   const listEl = document.getElementById('tableList');
 
-  let alerts = 0, totalOpen = 0;
-  if (tables.length === 0) {
-    listEl.innerHTML = '<div class="empty">Nessun tavolo aperto al momento.</div>';
-  } else {
-    listEl.innerHTML = tables.map(t => {
-      const level = riskLevel(t);
-      const minuti = minutesSince(t.apertura);
-      if (level !== 'ok') alerts++;
-      totalOpen += Number(t.importo) || 0;
-      const borderColor = level === 'bad' ? 'var(--bad)' : level === 'warn' ? 'var(--warn)' : 'var(--border)';
-      const metaBits = [];
-      metaBits.push('aperto da ' + minuti + ' min');
-      if (t.importo > 0) metaBits.push(euro(t.importo));
-      if (!t.cartaPreautorizzata) metaBits.push('nessuna carta pre-autorizzata');
-      if (t.cartaPreautorizzata) metaBits.push('carta pre-autorizzata');
-      if (!t.prenotato && t.persone >= 6) metaBits.push('senza prenotazione');
-      if (t.note) metaBits.push(t.note);
-      return `
-      <div class="card" style="border-color:${borderColor}">
-        <div class="card-top">
-          <span class="name">${t.tavolo} &middot; ${t.persone} persone</span>
-          <span class="badge ${level}">${riskLabel(level)}</span>
-        </div>
-        <div class="meta">${metaBits.join(' &middot; ')}</div>
-        <button type="button" class="btn btn-secondary" style="padding:8px;font-size:12px" onclick="chiudiTavolo('${t.id}')">Chiudi conto (pagato)</button>
-      </div>`;
-    }).join('');
+  async function renderDashboard() {
+    const tables = await loadTables();
+
+    let alerts = 0, totalOpen = 0;
+    if (tables.length === 0) {
+      listEl.innerHTML = '<div class="empty">Nessun tavolo aperto al momento.</div>';
+    } else {
+      listEl.innerHTML = tables.map(t => {
+        const level = riskLevel(t);
+        const minuti = minutesSince(t.apertura);
+        if (level !== 'ok') alerts++;
+        totalOpen += Number(t.importo) || 0;
+        const borderColor = level === 'bad' ? 'var(--bad)' : level === 'warn' ? 'var(--warn)' : 'var(--border)';
+        const metaBits = [];
+        metaBits.push('aperto da ' + minuti + ' min');
+        if (t.importo > 0) metaBits.push(euro(t.importo));
+        if (!t.cartaPreautorizzata) metaBits.push('nessuna carta pre-autorizzata');
+        if (t.cartaPreautorizzata) metaBits.push('carta pre-autorizzata');
+        if (!t.prenotato && t.persone >= 6) metaBits.push('senza prenotazione');
+        if (t.note) metaBits.push(t.note);
+        return `
+        <div class="card" style="border-color:${borderColor}">
+          <div class="card-top">
+            <span class="name">${t.tavolo} &middot; ${t.persone} persone</span>
+            <span class="badge ${level}">${riskLabel(level)}</span>
+          </div>
+          <div class="meta">${metaBits.join(' &middot; ')}</div>
+          <button type="button" class="btn btn-secondary" style="padding:8px;font-size:12px" onclick="chiudiTavolo('${t.id}')">Chiudi conto (pagato)</button>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('statActive').textContent = tables.length;
+    document.getElementById('statAlerts').textContent = alerts;
+    document.getElementById('statTotal').textContent = euro(totalOpen);
   }
 
-  document.getElementById('statActive').textContent = tables.length;
-  document.getElementById('statAlerts').textContent = alerts;
-  document.getElementById('statTotal').textContent = euro(totalOpen);
-
-  window.chiudiTavolo = function(id) {
-    removeTable(id);
-    window.location.reload();
+  window.chiudiTavolo = async function(id) {
+    await removeTable(id);
+    renderDashboard();
   };
+
+  await renderDashboard();
+
+  // Aggiorna la sala in tempo reale se un altro telefono dello stesso locale
+  // apre o chiude un tavolo (stesso account, più dispositivi).
+  sb.channel('tables-changes-' + session.user.id)
+    .on('postgres_changes', {
+      event: '*', schema: 'public', table: 'tables',
+      filter: `restaurant_id=eq.${session.user.id}`
+    }, () => renderDashboard())
+    .subscribe();
 })();
 </script>
 </body>

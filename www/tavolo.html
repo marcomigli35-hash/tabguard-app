@@ -78,13 +78,13 @@
   const getPrenotato = wireToggle('prenotatoToggle');
   const getCarta = wireToggle('cartaToggle');
 
-  document.getElementById('tableForm').addEventListener('submit', (e) => {
+  document.getElementById('tableForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const tavolo = document.getElementById('tavolo').value.trim();
     const persone = document.getElementById('persone').value;
     const importo = document.getElementById('importo').value;
     const note = document.getElementById('note').value.trim();
-    addTable({ tavolo, persone, importo, note, prenotato: getPrenotato(), cartaPreautorizzata: getCarta() });
+    await addTable({ tavolo, persone, importo, note, prenotato: getPrenotato(), cartaPreautorizzata: getCarta() });
     window.location.href = 'index.html';
   });
 })();
