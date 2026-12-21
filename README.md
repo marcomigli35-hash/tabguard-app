@@ -32,6 +32,22 @@ scappano senza pagare (dine and dash).
 - **Rete** — mostra solo un esempio di come apparirà: la vera rete tra
   locali richiede ancora la tabella condivisa sul database (prossimo
   passo, ora che l'account per locale è pronto).
+- **Notifiche push** — predisposte lato codice e database (tabella
+  `device_tokens`, controllo automatico ogni 5 minuti su Supabase che
+  individua i tavoli appena diventati a rischio). Mancano solo le
+  credenziali Firebase per inviarle davvero sul telefono: finché non
+  vengono aggiunte, il sistema registra comunque i tavoli a rischio
+  ma non manda nessuna notifica (nessun errore, solo "non ancora
+  configurato"). Per attivarle del tutto:
+  1. Crea un progetto su [console.firebase.google.com](https://console.firebase.google.com),
+     aggiungi un'app Android con pacchetto **com.tabguard.app** e
+     scarica `google-services.json` → va messo in `android/app/`.
+  2. Impostazioni progetto → **Service account** → "Genera nuova
+     chiave privata" → il file JSON scaricato va salvato come secret
+     `FIREBASE_SERVICE_ACCOUNT_JSON` nell'Edge Function
+     `check-risky-tables` (pannello Supabase → Edge Functions →
+     quella funzione → Secrets), incollando il contenuto del file.
+  Senza questi due file non serve cambiare altro codice.
 
 ## Come ottenere l'APK da installare sul telefono
 
@@ -51,8 +67,6 @@ scappano senza pagare (dine and dash).
   Supabase (stesso progetto "tabguard") con gli incidenti
   anonimizzati, visibile a tutti i locali iscritti.
 - Collegare Stripe per i pagamenti reali.
-- Notifiche push quando un tavolo diventa a rischio (serve Firebase
-  Cloud Messaging, da impostare quando si arriva a questo punto).
 - Permessi diversi tra titolare e cameriere, resilienza offline,
   termini di servizio/privacy policy — da affrontare prima di far
   pagare davvero i primi locali.
