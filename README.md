@@ -5,10 +5,12 @@ scappano senza pagare (dine and dash).
 
 ## Cosa funziona davvero in questa versione
 
-- **Dashboard** — vista dei tavoli con calcolo automatico del rischio
-  (conto aperto da tempo + importo alto + nessuna carta = rischio alto;
-  gruppo numeroso senza prenotazione = da verificare). Dati salvati
-  sul telefono (locale, nessun server).
+- **Dashboard** — tavoli veri, aggiunti da te con "+ Aggiungi tavolo"
+  (non più dati di esempio). Ogni tavolo registra l'orario di apertura
+  reale e il rischio si calcola automaticamente da lì (conto aperto da
+  tempo + importo alto + nessuna carta = rischio alto; gruppo numeroso
+  senza prenotazione = da verificare). "Chiudi conto" rimuove il
+  tavolo. Dati salvati sul telefono (locale, nessun server).
 - **Nuovo incidente** — salva davvero la segnalazione sul telefono.
 - **Abbonamento / Iscrizione / Pagamento** — flusso completo di
   esempio, ma **nessun pagamento reale**: non c'è ancora Stripe

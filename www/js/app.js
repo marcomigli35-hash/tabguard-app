@@ -8,27 +8,40 @@ function uid() {
   return Math.random().toString(36).slice(2, 9);
 }
 
-function seedTables() {
-  return [
-    { id: uid(), tavolo: 'Tavolo 4', persone: 6, importo: 186, minutiAperto: 102, cartaPreautorizzata: false, prenotato: true, note: '' },
-    { id: uid(), tavolo: 'Tavolo 11', persone: 8, importo: 94, minutiAperto: 22, cartaPreautorizzata: false, prenotato: false, note: '' },
-    { id: uid(), tavolo: 'Tavolo 2', persone: 2, importo: 0, minutiAperto: 0, cartaPreautorizzata: false, prenotato: false, note: 'Cliente abituale, conto saldato' },
-    { id: uid(), tavolo: 'Tavolo 7', persone: 4, importo: 62, minutiAperto: 35, cartaPreautorizzata: true, prenotato: true, note: '' }
-  ];
-}
-
 function loadTables() {
   const raw = localStorage.getItem(DB_KEY);
-  if (!raw) {
-    const seed = seedTables();
-    localStorage.setItem(DB_KEY, JSON.stringify(seed));
-    return seed;
-  }
-  try { return JSON.parse(raw); } catch (e) { return seedTables(); }
+  if (!raw) return [];
+  try { return JSON.parse(raw); } catch (e) { return []; }
 }
 
 function saveTables(tables) {
   localStorage.setItem(DB_KEY, JSON.stringify(tables));
+}
+
+/* Un tavolo reale: apertura è l'orario in cui è stato aperto il conto.
+   I minuti aperti si calcolano da qui, non si inseriscono a mano. */
+function addTable(data) {
+  const tables = loadTables();
+  tables.push({
+    id: uid(),
+    tavolo: data.tavolo,
+    persone: Number(data.persone) || 1,
+    importo: Number(data.importo) || 0,
+    apertura: new Date().toISOString(),
+    cartaPreautorizzata: !!data.cartaPreautorizzata,
+    prenotato: !!data.prenotato,
+    note: data.note || ''
+  });
+  saveTables(tables);
+}
+
+function removeTable(id) {
+  saveTables(loadTables().filter(t => t.id !== id));
+}
+
+function minutesSince(iso) {
+  if (!iso) return 0;
+  return Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
 }
 
 function loadIncidents() {
@@ -65,9 +78,10 @@ function setRestaurant(data) {
    - da verificare: gruppo numeroso senza prenotazione, oppure conto aperto a lungo senza carta
    - ok: tutto il resto */
 function riskLevel(t) {
-  if (!t.cartaPreautorizzata && t.minutiAperto >= 90 && t.importo >= 100) return 'bad';
+  const minuti = minutesSince(t.apertura);
+  if (!t.cartaPreautorizzata && minuti >= 90 && t.importo >= 100) return 'bad';
   if (!t.prenotato && t.persone >= 6) return 'warn';
-  if (!t.cartaPreautorizzata && t.minutiAperto >= 60 && t.importo >= 60) return 'warn';
+  if (!t.cartaPreautorizzata && minuti >= 60 && t.importo >= 60) return 'warn';
   return 'ok';
 }
 

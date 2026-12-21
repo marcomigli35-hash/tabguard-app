@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TabGuard - Nuovo tavolo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="backrow">
+    <a class="backbtn" href="index.html" aria-label="Indietro">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="#F4F6FB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <span class="pagetitle">Nuovo tavolo</span>
+  </div>
+
+  <form class="form" id="tableForm">
+    <div class="row2">
+      <div>
+        <label for="tavolo">Tavolo</label>
+        <input id="tavolo" type="text" placeholder="es. Tavolo 4" required>
+      </div>
+      <div>
+        <label for="persone">Persone</label>
+        <input id="persone" type="number" min="1" step="1" placeholder="1" required>
+      </div>
+    </div>
+
+    <div>
+      <label for="importo">Conto attuale (&euro;, puoi lasciare 0 e aggiornarlo dopo)</label>
+      <input id="importo" type="number" min="0" step="0.01" placeholder="0,00">
+    </div>
+
+    <div class="note" style="display:flex;align-items:center;gap:12px">
+      <span style="flex:1"><b>Prenotato</b></span>
+      <div class="toggle" id="prenotatoToggle" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+    </div>
+
+    <div class="note" style="display:flex;align-items:center;gap:12px">
+      <span style="flex:1"><b>Carta pre-autorizzata</b><br>Es. carta lasciata in deposito o preautorizzata all'arrivo.</span>
+      <div class="toggle" id="cartaToggle" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+    </div>
+
+    <div>
+      <label for="note">Note (opzionale)</label>
+      <textarea id="note" rows="2" placeholder="Es. cliente abituale"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Apri tavolo</button>
+  </form>
+
+  <div id="navHolder"></div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navHolder').innerHTML = navHtml('dashboard');
+
+  function wireToggle(id) {
+    const el = document.getElementById(id);
+    let on = false;
+    el.addEventListener('click', () => {
+      on = !on;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-checked', String(on));
+    });
+    return () => on;
+  }
+  const getPrenotato = wireToggle('prenotatoToggle');
+  const getCarta = wireToggle('cartaToggle');
+
+  document.getElementById('tableForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const tavolo = document.getElementById('tavolo').value.trim();
+    const persone = document.getElementById('persone').value;
+    const importo = document.getElementById('importo').value;
+    const note = document.getElementById('note').value.trim();
+    addTable({ tavolo, persone, importo, note, prenotato: getPrenotato(), cartaPreautorizzata: getCarta() });
+    window.location.href = 'index.html';
+  });
+</script>
+</body>
+</html>
