@@ -36,6 +36,10 @@
       <label for="indirizzo">Indirizzo del locale</label>
       <input id="indirizzo" type="text" placeholder="Via, citt&agrave;">
     </div>
+    <div>
+      <label for="zona">Zona / citt&agrave; (per la Rete)</label>
+      <input id="zona" type="text" placeholder="es. Centro Pitesti, Milano Navigli" required>
+    </div>
 
     <div class="row2">
       <div>
@@ -89,6 +93,7 @@
     const nome = document.getElementById('nome').value.trim() || 'Il tuo locale';
     const piva = document.getElementById('piva').value.trim();
     const indirizzo = document.getElementById('indirizzo').value.trim();
+    const zona = document.getElementById('zona').value.trim();
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
 
@@ -115,7 +120,7 @@
     }
 
     const userId = signUpData.user.id;
-    const { error: insertError } = await sb.from('restaurants').insert({ id: userId, nome, piva, indirizzo, piano: 'In attivazione' });
+    const { error: insertError } = await sb.from('restaurants').insert({ id: userId, nome, piva, indirizzo, zona, piano: 'In attivazione' });
     if (insertError) {
       errEl.textContent = 'Account creato ma non è stato possibile salvare il profilo del locale: ' + insertError.message;
       errEl.style.display = 'block';

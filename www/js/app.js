@@ -73,6 +73,22 @@ async function addIncident(incident) {
   return { error };
 }
 
+/* Rete vera tra locali: legge la vista "rete_pubblica" (anonimizzata, vedi
+   migrazione create_rete_pubblica_view), visibile a tutti i locali iscritti,
+   non solo al proprio. Nessun riferimento a quale locale ha segnalato. */
+async function loadReteNetwork() {
+  const { data, error } = await sb
+    .from('rete_pubblica')
+    .select('*')
+    .order('data', { ascending: false })
+    .limit(50);
+  if (error) { console.error(error); return []; }
+  return data.map(i => ({
+    id: i.id, tavolo: i.tavolo, importo: Number(i.importo),
+    desc: i.descrizione, data: i.data, zona: i.zona || ''
+  }));
+}
+
 function getRestaurant() {
   const raw = localStorage.getItem(RESTAURANT_KEY);
   if (raw) { try { return JSON.parse(raw); } catch (e) {} }
